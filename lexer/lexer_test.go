@@ -37,19 +37,17 @@ func TestNextToken(t *testing.T) {
 		},
 		{
 			id:    4,
-			input: "100 ",
+			input: "100		",
 			expTokens: []token.Token{
 				token.NewToken(token.INT, "100"),
-				token.NewToken(token.WHITESPACE, " "),
 				token.NewToken(token.EOF, ""),
 			},
 		},
 		{
 			id:    5,
-			input: "100 	",
+			input: " 	100 	",
 			expTokens: []token.Token{
 				token.NewToken(token.INT, "100"),
-				token.NewToken(token.WHITESPACE, " \t"),
 				token.NewToken(token.EOF, ""),
 			},
 		},
@@ -86,9 +84,7 @@ func TestNextToken(t *testing.T) {
 			input: "100 + 2",
 			expTokens: []token.Token{
 				token.NewToken(token.INT, "100"),
-				token.NewToken(token.WHITESPACE, " "),
 				token.NewToken(token.PLUS, "+"),
-				token.NewToken(token.WHITESPACE, " "),
 				token.NewToken(token.INT, "2"),
 				token.NewToken(token.EOF, ""),
 			},
@@ -98,9 +94,7 @@ func TestNextToken(t *testing.T) {
 			input: "100 - 2",
 			expTokens: []token.Token{
 				token.NewToken(token.INT, "100"),
-				token.NewToken(token.WHITESPACE, " "),
 				token.NewToken(token.MINUS, "-"),
-				token.NewToken(token.WHITESPACE, " "),
 				token.NewToken(token.INT, "2"),
 				token.NewToken(token.EOF, ""),
 			},
@@ -110,9 +104,7 @@ func TestNextToken(t *testing.T) {
 			input: "100 * 2",
 			expTokens: []token.Token{
 				token.NewToken(token.INT, "100"),
-				token.NewToken(token.WHITESPACE, " "),
 				token.NewToken(token.ASTERISK, "*"),
-				token.NewToken(token.WHITESPACE, " "),
 				token.NewToken(token.INT, "2"),
 				token.NewToken(token.EOF, ""),
 			},
@@ -122,9 +114,7 @@ func TestNextToken(t *testing.T) {
 			input: "100 / 2",
 			expTokens: []token.Token{
 				token.NewToken(token.INT, "100"),
-				token.NewToken(token.WHITESPACE, " "),
 				token.NewToken(token.SLASH, "/"),
-				token.NewToken(token.WHITESPACE, " "),
 				token.NewToken(token.INT, "2"),
 				token.NewToken(token.EOF, ""),
 			},
@@ -149,9 +139,7 @@ func TestNextToken(t *testing.T) {
 			expTokens: []token.Token{
 				token.NewToken(token.LPAREN, "("),
 				token.NewToken(token.INT, "100"),
-				token.NewToken(token.WHITESPACE, " "),
 				token.NewToken(token.SLASH, "/"),
-				token.NewToken(token.WHITESPACE, " "),
 				token.NewToken(token.INT, "2"),
 				token.NewToken(token.RPAREN, ")"),
 				token.NewToken(token.EOF, ""),
@@ -159,15 +147,15 @@ func TestNextToken(t *testing.T) {
 		},
 		{
 			id:    17,
-			input: "()100 / 2",
+			input: "10 * (2 / 2)",
 			expTokens: []token.Token{
+				token.NewToken(token.INT, "10"),
+				token.NewToken(token.ASTERISK, "*"),
 				token.NewToken(token.LPAREN, "("),
-				token.NewToken(token.RPAREN, ")"),
-				token.NewToken(token.INT, "100"),
-				token.NewToken(token.WHITESPACE, " "),
-				token.NewToken(token.SLASH, "/"),
-				token.NewToken(token.WHITESPACE, " "),
 				token.NewToken(token.INT, "2"),
+				token.NewToken(token.SLASH, "/"),
+				token.NewToken(token.INT, "2"),
+				token.NewToken(token.RPAREN, ")"),
 				token.NewToken(token.EOF, ""),
 			},
 		},

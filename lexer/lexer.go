@@ -2,7 +2,7 @@ package lexer
 
 import "tinylang/token"
 
-const LITERAL_EOF = byte(0)
+const EOF = byte(0)
 
 type Lexer struct {
 	input        string
@@ -20,12 +20,11 @@ func New(input string) *Lexer {
 func (l *Lexer) NextToken() token.Token {
 	var t token.Token
 
+	l.skipWhitespace()
+
 	switch {
-	case l.isWhitespace(l.ch):
-		w := l.readWhitespaces()
-		t = token.NewToken(token.WHITESPACE, w)
-	case l.isDigit(l.ch):
-		d := l.readDigits()
+	case l.isInteger(l.ch):
+		d := l.readInteger()
 		t = token.NewToken(token.INT, d)
 	case l.isOperator(l.ch):
 		kind, literal := l.readOperator()
@@ -42,7 +41,7 @@ func (l *Lexer) NextToken() token.Token {
 
 func (l *Lexer) readChar() {
 	if l.readPosition >= len(l.input) {
-		l.ch = LITERAL_EOF
+		l.ch = EOF
 	} else {
 		l.ch = l.input[l.readPosition]
 	}
@@ -53,9 +52,15 @@ func (l *Lexer) readChar() {
 
 func (l *Lexer) peekChar() byte {
 	if l.readPosition >= len(l.input) {
-		return LITERAL_EOF
+		return EOF
 	} else {
 		return l.input[l.readPosition]
+	}
+}
+
+func (l *Lexer) skipWhitespace() {
+	for l.isWhitespace(l.ch) {
+		l.readChar()
 	}
 }
 
@@ -63,21 +68,13 @@ func (l *Lexer) isWhitespace(ch byte) bool {
 	return ch == ' ' || ch == '\t' || ch == '\n'
 }
 
-func (l *Lexer) readWhitespaces() string {
-	position := l.position
-	for l.isWhitespace(l.ch) {
-		l.readChar()
-	}
-	return l.input[position:l.position]
-}
-
-func (l *Lexer) isDigit(ch byte) bool {
+func (l *Lexer) isInteger(ch byte) bool {
 	return '0' <= ch && ch <= '9'
 }
 
-func (l *Lexer) readDigits() string {
+func (l *Lexer) readInteger() string {
 	position := l.position
-	for l.isDigit(l.ch) {
+	for l.isInteger(l.ch) {
 		l.readChar()
 	}
 	return l.input[position:l.position]
@@ -116,5 +113,5 @@ func (l *Lexer) readOperator() (token.TokenKind, string) {
 }
 
 func (l *Lexer) isEOF(ch byte) bool {
-	return ch == LITERAL_EOF
+	return ch == EOF
 }
