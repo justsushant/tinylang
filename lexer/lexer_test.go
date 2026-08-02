@@ -131,6 +131,48 @@ func TestNextToken(t *testing.T) {
 		},
 		{
 			id:    14,
+			input: "(",
+			expTokens: []token.Token{
+				token.NewToken(token.LPAREN, "("),
+			},
+		},
+		{
+			id:    15,
+			input: ")",
+			expTokens: []token.Token{
+				token.NewToken(token.RPAREN, ")"),
+			},
+		},
+		{
+			id:    16,
+			input: "(100 / 2)",
+			expTokens: []token.Token{
+				token.NewToken(token.LPAREN, "("),
+				token.NewToken(token.INT, "100"),
+				token.NewToken(token.WHITESPACE, " "),
+				token.NewToken(token.SLASH, "/"),
+				token.NewToken(token.WHITESPACE, " "),
+				token.NewToken(token.INT, "2"),
+				token.NewToken(token.RPAREN, ")"),
+				token.NewToken(token.EOF, ""),
+			},
+		},
+		{
+			id:    17,
+			input: "()100 / 2",
+			expTokens: []token.Token{
+				token.NewToken(token.LPAREN, "("),
+				token.NewToken(token.RPAREN, ")"),
+				token.NewToken(token.INT, "100"),
+				token.NewToken(token.WHITESPACE, " "),
+				token.NewToken(token.SLASH, "/"),
+				token.NewToken(token.WHITESPACE, " "),
+				token.NewToken(token.INT, "2"),
+				token.NewToken(token.EOF, ""),
+			},
+		},
+		{
+			id:    18,
 			input: "_",
 			expTokens: []token.Token{
 				token.NewToken(token.ILLEGAL, "_"),

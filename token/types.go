@@ -9,4 +9,6 @@ const (
 	MINUS      = "-"
 	ASTERISK   = "*"
 	SLASH      = "/"
+	LPAREN     = "("
+	RPAREN     = ")"
 )

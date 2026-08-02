@@ -85,7 +85,7 @@ func (l *Lexer) readDigits() string {
 
 func (l *Lexer) isOperator(ch byte) bool {
 	switch ch {
-	case '+', '-', '*', '/':
+	case '+', '-', '*', '/', '(', ')':
 		return true
 	default:
 		return false
@@ -105,6 +105,10 @@ func (l *Lexer) readOperator() (token.TokenKind, string) {
 		kind, literal = token.ASTERISK, "*"
 	case '/':
 		kind, literal = token.SLASH, "/"
+	case '(':
+		kind, literal = token.LPAREN, "("
+	case ')':
+		kind, literal = token.RPAREN, ")"
 	}
 
 	l.readChar()
