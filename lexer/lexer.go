@@ -27,6 +27,9 @@ func (l *Lexer) NextToken() token.Token {
 	case l.isDigit(l.ch):
 		d := l.readDigits()
 		t = token.NewToken(token.INT, d)
+	case l.isOperator(l.ch):
+		kind, literal := l.readOperator()
+		t = token.NewToken(kind, literal)
 	case l.isEOF(l.ch):
 		t = token.NewToken(token.EOF, "")
 	default:
@@ -56,17 +59,10 @@ func (l *Lexer) peekChar() byte {
 	}
 }
 
-func (l *Lexer) isDigit(ch byte) bool {
-	return '0' <= ch && ch <= '9'
-}
-
-func (l *Lexer) isEOF(ch byte) bool {
-	return ch == LITERAL_EOF
-}
-
 func (l *Lexer) isWhitespace(ch byte) bool {
 	return ch == ' ' || ch == '\t' || ch == '\n'
 }
+
 func (l *Lexer) readWhitespaces() string {
 	position := l.position
 	for l.isWhitespace(l.ch) {
@@ -75,10 +71,46 @@ func (l *Lexer) readWhitespaces() string {
 	return l.input[position:l.position]
 }
 
+func (l *Lexer) isDigit(ch byte) bool {
+	return '0' <= ch && ch <= '9'
+}
+
 func (l *Lexer) readDigits() string {
 	position := l.position
 	for l.isDigit(l.ch) {
 		l.readChar()
 	}
 	return l.input[position:l.position]
+}
+
+func (l *Lexer) isOperator(ch byte) bool {
+	switch ch {
+	case '+', '-', '*', '/':
+		return true
+	default:
+		return false
+	}
+}
+
+func (l *Lexer) readOperator() (token.TokenKind, string) {
+	var kind token.TokenKind
+	var literal string
+
+	switch l.ch {
+	case '+':
+		kind, literal = token.PLUS, "+"
+	case '-':
+		kind, literal = token.MINUS, "-"
+	case '*':
+		kind, literal = token.ASTERISK, "*"
+	case '/':
+		kind, literal = token.SLASH, "/"
+	}
+
+	l.readChar()
+	return kind, literal
+}
+
+func (l *Lexer) isEOF(ch byte) bool {
+	return ch == LITERAL_EOF
 }
