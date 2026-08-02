@@ -1,0 +1,84 @@
+package lexer
+
+import "tinylang/token"
+
+const LITERAL_EOF = byte(0)
+
+type Lexer struct {
+	input        string
+	position     int  // current position in input (points to current char)
+	readPosition int  // current reading position in input (after current char)
+	ch           byte // current char under examination
+}
+
+func New(input string) *Lexer {
+	l := &Lexer{input: input}
+	l.readChar()
+	return l
+}
+
+func (l *Lexer) NextToken() token.Token {
+	var t token.Token
+
+	switch {
+	case l.isWhitespace(l.ch):
+		w := l.readWhitespaces()
+		t = token.NewToken(token.WHITESPACE, w)
+	case l.isDigit(l.ch):
+		d := l.readDigits()
+		t = token.NewToken(token.INT, d)
+	case l.isEOF(l.ch):
+		t = token.NewToken(token.EOF, "")
+	default:
+		t = token.NewToken(token.ILLEGAL, string(l.ch))
+		l.readChar()
+	}
+
+	return t
+}
+
+func (l *Lexer) readChar() {
+	if l.readPosition >= len(l.input) {
+		l.ch = LITERAL_EOF
+	} else {
+		l.ch = l.input[l.readPosition]
+	}
+
+	l.position = l.readPosition
+	l.readPosition += 1
+}
+
+func (l *Lexer) peekChar() byte {
+	if l.readPosition >= len(l.input) {
+		return LITERAL_EOF
+	} else {
+		return l.input[l.readPosition]
+	}
+}
+
+func (l *Lexer) isDigit(ch byte) bool {
+	return '0' <= ch && ch <= '9'
+}
+
+func (l *Lexer) isEOF(ch byte) bool {
+	return ch == LITERAL_EOF
+}
+
+func (l *Lexer) isWhitespace(ch byte) bool {
+	return ch == ' ' || ch == '\t' || ch == '\n'
+}
+func (l *Lexer) readWhitespaces() string {
+	position := l.position
+	for l.isWhitespace(l.ch) {
+		l.readChar()
+	}
+	return l.input[position:l.position]
+}
+
+func (l *Lexer) readDigits() string {
+	position := l.position
+	for l.isDigit(l.ch) {
+		l.readChar()
+	}
+	return l.input[position:l.position]
+}
