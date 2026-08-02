@@ -29,6 +29,9 @@ func (l *Lexer) NextToken() token.Token {
 	case l.isOperator(l.ch):
 		kind, literal := l.readOperator()
 		t = token.NewToken(kind, literal)
+	case l.isSemiColon(l.ch):
+		sc := l.readSemiColon()
+		t = token.NewToken(token.SEMI_COLON, sc)
 	case l.isEOF(l.ch):
 		t = token.NewToken(token.EOF, "")
 	default:
@@ -110,6 +113,16 @@ func (l *Lexer) readOperator() (token.TokenKind, string) {
 
 	l.readChar()
 	return kind, literal
+}
+
+func (l *Lexer) isSemiColon(ch byte) bool {
+	return ch == ';'
+}
+
+func (l *Lexer) readSemiColon() string {
+	sc := l.ch
+	l.readChar()
+	return string(sc)
 }
 
 func (l *Lexer) isEOF(ch byte) bool {

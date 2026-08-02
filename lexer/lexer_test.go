@@ -161,6 +161,29 @@ func TestNextToken(t *testing.T) {
 		},
 		{
 			id:    18,
+			input: ";",
+			expTokens: []token.Token{
+				token.NewToken(token.SEMI_COLON, ";"),
+				token.NewToken(token.EOF, ""),
+			},
+		},
+		{
+			id:    19,
+			input: "10 * (2 / 2);",
+			expTokens: []token.Token{
+				token.NewToken(token.INT, "10"),
+				token.NewToken(token.ASTERISK, "*"),
+				token.NewToken(token.LPAREN, "("),
+				token.NewToken(token.INT, "2"),
+				token.NewToken(token.SLASH, "/"),
+				token.NewToken(token.INT, "2"),
+				token.NewToken(token.RPAREN, ")"),
+				token.NewToken(token.SEMI_COLON, ";"),
+				token.NewToken(token.EOF, ""),
+			},
+		},
+		{
+			id:    20,
 			input: "_",
 			expTokens: []token.Token{
 				token.NewToken(token.ILLEGAL, "_"),
