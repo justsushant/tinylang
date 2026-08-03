@@ -11,11 +11,15 @@ type TokenSource interface {
 	NextToken() token.Token
 }
 
+type prefixParseFn func() ast.Expression
+
 type Parser struct {
 	lexer TokenSource
 
 	curToken  token.Token
 	peekToken token.Token
+
+	prefixParseFns map[token.TokenKind]prefixParseFn
 }
 
 func New(lexer TokenSource) *Parser {
@@ -25,6 +29,9 @@ func New(lexer TokenSource) *Parser {
 
 	p.nextToken()
 	p.nextToken()
+
+	p.prefixParseFns = map[token.TokenKind]prefixParseFn{}
+	p.registerPrefixFn(token.INT, p.parseIntegerLiteral)
 
 	return p
 }
@@ -47,11 +54,13 @@ func (p *Parser) ParseProgram() *ast.Program {
 }
 
 func (p *Parser) parseExpression() ast.Expression {
-	switch p.curToken.Kind {
-	case token.INT:
-		return p.parseIntegerLiteral()
+	prefixFn, ok := p.prefixParseFns[p.curToken.Kind]
+
+	if !ok {
+		return nil
 	}
-	return nil
+
+	return prefixFn()
 }
 
 func (p *Parser) parseIntegerLiteral() ast.Expression {
@@ -70,4 +79,8 @@ func (p *Parser) curTokenIs(t token.TokenKind) bool {
 }
 func (p *Parser) peekTokenIs(t token.TokenKind) bool {
 	return p.peekToken.Kind == t
+}
+
+func (p *Parser) registerPrefixFn(kind token.TokenKind, fn prefixParseFn) {
+	p.prefixParseFns[kind] = fn
 }
