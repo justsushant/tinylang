@@ -38,12 +38,20 @@ func (p *Parser) ParseProgram() *ast.Program {
 	program := &ast.Program{}
 
 	for !p.curTokenIs(token.EOF) {
-		expr := p.parseIntegerLiteral()
+		expr := p.parseExpression()
 		program.Expression = expr
 		p.nextToken()
 	}
 
 	return program
+}
+
+func (p *Parser) parseExpression() ast.Expression {
+	switch p.curToken.Kind {
+	case token.INT:
+		return p.parseIntegerLiteral()
+	}
+	return nil
 }
 
 func (p *Parser) parseIntegerLiteral() ast.Expression {
