@@ -17,6 +17,7 @@ func New(input string) *Lexer {
 	return l
 }
 
+// INFO: methods with read prefix advance the current position to next token
 func (l *Lexer) NextToken() token.Token {
 	var t token.Token
 
