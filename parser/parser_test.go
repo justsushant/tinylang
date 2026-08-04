@@ -112,6 +112,27 @@ func TestIntegerLiteralExpression(t *testing.T) {
 			},
 			expOutputString: "((1 * 2) / 3)",
 		},
+		{
+			id: 9,
+			inputTokens: []token.Token{
+				token.NewToken(token.INT, "1"),
+				token.NewToken(token.MINUS, "-"),
+				token.NewToken(token.INT, "2"),
+			},
+			expOutputString: "(1 - 2)",
+		},
+		{
+			id: 10,
+			inputTokens: []token.Token{
+				token.NewToken(token.INT, "1"),
+				token.NewToken(token.ASTERISK, "*"),
+				token.NewToken(token.INT, "2"),
+				token.NewToken(token.MINUS, "-"),
+				token.NewToken(token.INT, "3"),
+				token.NewToken(token.EOF, ""),
+			},
+			expOutputString: "((1 * 2) - 3)",
+		},
 	}
 
 	for _, tc := range tt {

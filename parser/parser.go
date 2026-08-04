@@ -37,6 +37,7 @@ func New(lexer TokenSource) *Parser {
 
 	p.infixParseFn = map[token.TokenKind]infixParseFn{}
 	p.registerInfixFn(token.PLUS, p.parseInfixExpression)
+	p.registerInfixFn(token.MINUS, p.parseInfixExpression)
 	p.registerInfixFn(token.ASTERISK, p.parseInfixExpression)
 	p.registerInfixFn(token.SLASH, p.parseInfixExpression)
 
