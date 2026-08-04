@@ -34,6 +34,28 @@ func TestIntegerLiteralExpression(t *testing.T) {
 			},
 			expOutputString: "42",
 		},
+		{
+			id: 2,
+			inputTokens: []token.Token{
+				token.NewToken(token.INT, "2"),
+				token.NewToken(token.PLUS, "+"),
+				token.NewToken(token.INT, "2"),
+				token.NewToken(token.EOF, ""),
+			},
+			expOutputString: "(2 + 2)",
+		},
+		{
+			id: 3,
+			inputTokens: []token.Token{
+				token.NewToken(token.INT, "1"),
+				token.NewToken(token.PLUS, "+"),
+				token.NewToken(token.INT, "2"),
+				token.NewToken(token.PLUS, "+"),
+				token.NewToken(token.INT, "3"),
+				token.NewToken(token.EOF, ""),
+			},
+			expOutputString: "((1 + 2) + 3)",
+		},
 	}
 
 	for _, tc := range tt {

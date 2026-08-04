@@ -12,6 +12,7 @@ type TokenSource interface {
 }
 
 type prefixParseFn func() ast.Expression
+type infixParseFn func(left ast.Expression) ast.Expression
 
 type Parser struct {
 	lexer TokenSource
@@ -20,6 +21,7 @@ type Parser struct {
 	peekToken token.Token
 
 	prefixParseFns map[token.TokenKind]prefixParseFn
+	infixParseFn   map[token.TokenKind]infixParseFn
 }
 
 func New(lexer TokenSource) *Parser {
@@ -33,6 +35,9 @@ func New(lexer TokenSource) *Parser {
 	p.prefixParseFns = map[token.TokenKind]prefixParseFn{}
 	p.registerPrefixFn(token.INT, p.parseIntegerLiteral)
 
+	p.infixParseFn = map[token.TokenKind]infixParseFn{}
+	p.registerInfixFn(token.PLUS, p.parseInfixExpression)
+
 	return p
 }
 
@@ -45,7 +50,7 @@ func (p *Parser) ParseProgram() *ast.Program {
 	program := &ast.Program{}
 
 	for !p.curTokenIs(token.EOF) {
-		expr := p.parseExpression()
+		expr := p.parseExpression(LOWEST)
 		program.Expression = expr
 		p.nextToken()
 	}
@@ -53,14 +58,26 @@ func (p *Parser) ParseProgram() *ast.Program {
 	return program
 }
 
-func (p *Parser) parseExpression() ast.Expression {
+func (p *Parser) parseExpression(precedence int) ast.Expression {
 	prefixFn, ok := p.prefixParseFns[p.curToken.Kind]
-
 	if !ok {
 		return nil
 	}
 
-	return prefixFn()
+	left := prefixFn()
+
+	for precedence < p.peekPrecedence() {
+		p.nextToken()
+
+		infixFn, ok := p.infixParseFn[p.curToken.Kind]
+		if !ok {
+			return nil
+		}
+
+		left = infixFn(left)
+	}
+
+	return left
 }
 
 func (p *Parser) parseIntegerLiteral() ast.Expression {
@@ -74,6 +91,19 @@ func (p *Parser) parseIntegerLiteral() ast.Expression {
 	return lit
 }
 
+func (p *Parser) parseInfixExpression(left ast.Expression) ast.Expression {
+	ie := &ast.InfixExpression{
+		Token:    p.curToken,
+		Left:     left,
+		Operator: p.curToken.Literal,
+	}
+
+	opPrecedence := p.curPrecedence()
+	p.nextToken()
+	ie.Right = p.parseExpression(opPrecedence)
+	return ie
+}
+
 func (p *Parser) curTokenIs(t token.TokenKind) bool {
 	return p.curToken.Kind == t
 }
@@ -81,6 +111,24 @@ func (p *Parser) peekTokenIs(t token.TokenKind) bool {
 	return p.peekToken.Kind == t
 }
 
+func (p *Parser) curPrecedence() int {
+	if p, ok := precedences[p.curToken.Kind]; ok {
+		return p
+	}
+	return LOWEST
+}
+
+func (p *Parser) peekPrecedence() int {
+	if p, ok := precedences[p.peekToken.Kind]; ok {
+		return p
+	}
+	return LOWEST
+}
+
 func (p *Parser) registerPrefixFn(kind token.TokenKind, fn prefixParseFn) {
 	p.prefixParseFns[kind] = fn
+}
+
+func (p *Parser) registerInfixFn(kind token.TokenKind, fn infixParseFn) {
+	p.infixParseFn[kind] = fn
 }
