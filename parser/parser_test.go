@@ -56,6 +56,62 @@ func TestIntegerLiteralExpression(t *testing.T) {
 			},
 			expOutputString: "((1 + 2) + 3)",
 		},
+		{
+			id: 4,
+			inputTokens: []token.Token{
+				token.NewToken(token.INT, "1"),
+				token.NewToken(token.ASTERISK, "*"),
+				token.NewToken(token.INT, "2"),
+				token.NewToken(token.EOF, ""),
+			},
+			expOutputString: "(1 * 2)",
+		},
+		{
+			id: 5,
+			inputTokens: []token.Token{
+				token.NewToken(token.INT, "1"),
+				token.NewToken(token.SLASH, "/"),
+				token.NewToken(token.INT, "2"),
+				token.NewToken(token.EOF, ""),
+			},
+			expOutputString: "(1 / 2)",
+		},
+		{
+			id: 6,
+			inputTokens: []token.Token{
+				token.NewToken(token.INT, "1"),
+				token.NewToken(token.PLUS, "+"),
+				token.NewToken(token.INT, "2"),
+				token.NewToken(token.ASTERISK, "*"),
+				token.NewToken(token.INT, "3"),
+				token.NewToken(token.EOF, ""),
+			},
+			expOutputString: "(1 + (2 * 3))",
+		},
+		{
+			id: 7,
+			inputTokens: []token.Token{
+				token.NewToken(token.INT, "1"),
+				token.NewToken(token.PLUS, "+"),
+				token.NewToken(token.INT, "2"),
+				token.NewToken(token.SLASH, "/"),
+				token.NewToken(token.INT, "3"),
+				token.NewToken(token.EOF, ""),
+			},
+			expOutputString: "(1 + (2 / 3))",
+		},
+		{
+			id: 8,
+			inputTokens: []token.Token{
+				token.NewToken(token.INT, "1"),
+				token.NewToken(token.ASTERISK, "*"),
+				token.NewToken(token.INT, "2"),
+				token.NewToken(token.SLASH, "/"),
+				token.NewToken(token.INT, "3"),
+				token.NewToken(token.EOF, ""),
+			},
+			expOutputString: "((1 * 2) / 3)",
+		},
 	}
 
 	for _, tc := range tt {
